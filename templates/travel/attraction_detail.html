@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}旅游景点-旅游规划平台{% endblock %}
+{% block content %}
+
+
+<main class="dashboard-main-cartoon">
+    <section class="detail-hero-cartoon">
+        <form method="post" action="{% url 'travel:toggle_favorite' attraction.poi_id %}" class="favorite-form-cartoon detail-hero-favorite">
+            {% csrf_token %}
+            <button class="{% if is_favorited %}favorite-button-cartoon active{% else %}favorite-button-cartoon{% endif %}" type="submit">
+                {% if is_favorited %}已收藏{% else %}收藏景点{% endif %}
+            </button>
+            <span>{{ favorite_count }} 人收藏</span>
+        </form>
+
+        <div class="detail-cover-cartoon">
+            {% if attraction.image %}
+                <img src="{{ attraction.image }}" alt="{{ attraction.name }}">
+            {% else %}
+                <span>{{ attraction.name|first }}</span>
+            {% endif %}
+        </div>
+        <div class="detail-summary-cartoon">
+            <a class="back-link-cartoon" href="{% url 'travel:attraction_list' %}">返回景点库</a>
+            <p>{{ attraction.city_name }}{% if attraction.area %} · {{ attraction.area }}{% endif %}</p>
+            <h1>{{ attraction.name }}</h1>
+            {% if attraction.tags %}
+                <div class="detail-tags-cartoon">
+                    {% for tag in attraction.tags.split %}
+                        <span>{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="detail-score-row-cartoon">
+                <span class="score-pill-cartoon">评分 {{ attraction.score|floatformat:1 }}</span>
+                <span class="free-pill-cartoon">热度 {{ attraction.heat_score|default:'暂无' }}</span>
+                <span class="{% if attraction.is_free %}free-pill-cartoon{% else %}price-pill-cartoon{% endif %}">
+                    {% if attraction.is_free %}免费{% else %}{{ attraction.actual_price }}{% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    {% if messages %}
+        <section class="message-list-cartoon">
+            {% for message in messages %}
+                <p class="message-item-cartoon {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <section class="detail-grid-cartoon">
+        <article class="detail-info-card-cartoon">
+            <h2>景点信息</h2>
+            <dl>
+                <div>
+                    <dt>唯一标识</dt>
+                    <dd>{{ attraction.poi_id }}</dd>
+                </div>
+                <div>
+                    <dt>评论数量</dt>
+                    <dd>{{ attraction.comment_count|default:'0'|floatformat:0 }}</dd>
+                </div>
+                <div>
+                    <dt>是否推荐</dt>
+                    <dd>{% if attraction.is_recommend %}是{% else %}否{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>是否广告</dt>
+                    <dd>{% if attraction.is_advertisement %}是{% else %}否{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>距离</dt>
+                    <dd>{{ attraction.distance|default:'暂无' }}</dd>
+                </div>
+                <div>
+                    <dt>坐标</dt>
+                    <dd>{{ attraction.longitude }}, {{ attraction.latitude }}</dd>
+                </div>
+            </dl>
+        </article>
+
+        <article class="detail-info-card-cartoon">
+            <h2>票价信息</h2>
+            <dl>
+                <div>
+                    <dt>实际票价</dt>
+                    <dd>{{ attraction.actual_price }}</dd>
+                </div>
+                <div>
+                    <dt>市场票价</dt>
+                    <dd>{{ attraction.market_price|default:'暂无' }}</dd>
+                </div>
+                <div>
+                    <dt>优惠价格</dt>
+                    <dd>{{ attraction.preferential_price|default:'暂无' }}</dd>
+                </div>
+                <div>
+                    <dt>优惠描述</dt>
+                    <dd>{{ attraction.preferential_desc|default:'暂无' }}</dd>
+                </div>
+                <div>
+                    <dt>价格类型</dt>
+                    <dd>{{ attraction.price_type|default:'暂无' }}</dd>
+                </div>
+                <div>
+                    <dt>价格说明</dt>
+                    <dd>{{ attraction.price_type_desc|default:'暂无' }}</dd>
+                </div>
+            </dl>
+        </article>
+    </section>
+
+    <section class="detail-source-cartoon">
+        <div>
+            <h2>数据来源</h2>
+            <p>当前详情页展示的是本站 MySQL 中保存的景点数据。</p>
+        </div>
+        <a href="{{ attraction.detail_url }}" target="_blank" rel="noopener noreferrer">查看携程原始页面</a>
+    </section>
+
+    <section class="comment-panel-cartoon">
+        <div class="comment-heading-cartoon">
+            <div>
+                <p>Comments</p>
+                <h2>用户评论</h2>
+            </div>
+            <span>{{ comments|length }} 条评论</span>
+        </div>
+
+        <form method="post" action="{% url 'travel:add_comment' attraction.poi_id %}" class="comment-form-cartoon">
+            {% csrf_token %}
+            <label for="comment-content">写下你的旅行想法</label>
+            <textarea id="comment-content" name="content" maxlength="500" rows="4" placeholder="例如：适合上午游览，拍照很出片。"></textarea>
+            <button class="filter-button-cartoon" type="submit">发表评论</button>
+        </form>
+
+        <div class="comment-list-cartoon">
+            {% for comment in comments %}
+                <article class="comment-card-cartoon">
+                    <div class="comment-avatar-cartoon">{{ comment.user.username|first|upper }}</div>
+                    <div>
+                        <div class="comment-meta-cartoon">
+                            <strong>{{ comment.user.username }}</strong>
+                            <span>{{ comment.created_at|date:'Y-m-d H:i' }}</span>
+                        </div>
+                        <p>{{ comment.content }}</p>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-comment-cartoon">
+                    <strong>还没有评论</strong>
+                    <span>成为第一个分享这个景点体验的人。</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+{% endblock %}

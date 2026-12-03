@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI路线规划助手 - 旅游规划平台{% endblock %}
+
+{% block content %}
+
+<main class="dashboard-main-cartoon">
+    <!-- 顶部标题区 -->
+    <section class="planner-hero-cartoon">
+        <div>
+            <p>LangGraph Agent</p>
+            <h1>AI路线规划助手</h1>
+            <span>输入目的地、预算、时间和偏好，系统会实时展示 LangGraph 执行过程并生成地图路线。</span>
+        </div>
+        <button class="history-toggle-cartoon" type="button" data-history-open>最近规划</button>
+    </section>
+
+    <!-- 上半部分：左侧表单 + 右侧过程 -->
+    <section class="planner-top-grid-cartoon">
+        <!-- 左侧表单 -->
+        <article class="planner-form-card-cartoon">
+            <div class="planner-card-heading-cartoon">
+                <p>Route Inputs</p>
+                <h2>规划条件</h2>
+            </div>
+
+            <div id="planner-form-errors" class="message-list-cartoon{% if not errors %} is-hidden{% endif %}">
+                {% for error in errors %}
+                    <p class="message-item-cartoon error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <form
+                id="planner-form"
+                class="planner-form-cartoon"
+                method="post"
+                action="{% url 'planner:planner' %}"
+                data-stream-url="{% url 'planner:stream_route_plan' %}"
+                data-detail-prefix="{% url 'planner:planner' %}"
+            >
+                {% csrf_token %}
+                <label>
+                    <span>目的地城市</span>
+                    <input type="text" name="city" value="{{ form_data.city }}" maxlength="50" placeholder="例如：北京">
+                </label>
+                <label>
+                    <span>旅行预算</span>
+                    <input type="text" name="budget" value="{{ form_data.budget }}" maxlength="80" placeholder="例如：人均 800 元">
+                </label>
+                <label>
+                    <span>出行时间</span>
+                    <input type="text" name="travel_time" value="{{ form_data.travel_time }}" maxlength="80" placeholder="例如：2天1晚">
+                </label>
+                <label>
+                    <span>旅行偏好</span>
+                    <textarea name="preferences" maxlength="300" rows="5" placeholder="例如：历史文化、亲子、拍照、低预算">{{ form_data.preferences }}</textarea>
+                </label>
+                <button id="planner-submit" class="primary-button planner-submit-cartoon" type="submit">开始规划</button>
+            </form>
+        </article>
+
+        <!-- 右侧过程 -->
+        <article class="planner-process-cartoon">
+            <div class="planner-card-heading-cartoon">
+                <p>Graph Process</p>
+                <h2>LangGraph规划过程</h2>
+            </div>
+            <div id="planner-step-list" class="planner-step-list-cartoon">
+                {% for step in plan.process_steps %}
+                    <div class="planner-step-cartoon {{ step.status }}">
+                        <span>{{ forloop.counter }}</span>
+                        <div>
+                            <strong>{{ step.title }}</strong>
+                            <p>{{ step.description }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div id="planner-step-empty" class="empty-comment-cartoon">
+                        <strong>等待规划</strong>
+                        <span>提交后会逐步显示输入解析、工具调用、路线生成和 AI 总结。</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+    </section>
+
+    <!-- 下半部分：结果展示 -->
+    <section class="planner-output-cartoon">
+        <article class="planner-summary-cartoon">
+            <div class="planner-card-heading-cartoon">
+                <p>AI Result</p>
+                <h2>路线结果</h2>
+            </div>
+            <p id="planner-error-text" class="planner-error-text-cartoon{% if not plan or plan.status != 'failed' %} is-hidden{% endif %}">
+                {% if plan and plan.status == 'failed' %}{{ plan.error_message }}{% endif %}
+            </p>
+            <div id="planner-final-text" class="planner-final-text-cartoon{% if not plan or plan.status == 'failed' %} is-empty{% endif %}">
+                {% if plan and plan.status != 'failed' %}
+                    正在渲染 Markdown 路线结果...
+                {% else %}
+                    规划完成后会在这里实时生成路线说明。
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="planner-map-panel-cartoon">
+            <div class="planner-card-heading-cartoon">
+                <p>Gaode Map</p>
+                <h2>高德地图路线</h2>
+            </div>
+            <div id="planner-map" class="planner-map-cartoon">
+                <div id="planner-map-placeholder" class="planner-map-placeholder-cartoon">
+                    <strong>等待路线点位</strong>
+                    <span>AI 生成景点顺序后会自动标点并连线。</span>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <!-- 站点网格 -->
+    <section id="planner-stop-grid" class="planner-stop-grid-cartoon{% if not map_stops %} is-hidden{% endif %}">
+        {% for stop in plan.stops.all %}
+            <article class="planner-stop-card-cartoon">
+                <span>第 {{ stop.day_index }} 天 · 第 {{ stop.sequence }} 站</span>
+                <h3>{{ stop.name }}</h3>
+                <p>{{ stop.intro }}</p>
+                <strong>{{ stop.longitude }}, {{ stop.latitude }}</strong>
+            </article>
+        {% endfor %}
+    </section>
+</main>
+
+<!-- 历史记录模态框 -->
+<div id="planner-history-modal" class="planner-modal-cartoon" hidden>
+    <div class="planner-modal-mask-cartoon" data-history-close></div>
+    <section class="planner-modal-panel-cartoon">
+        <div class="planner-modal-heading-cartoon">
+            <div>
+                <p>History</p>
+                <h2>最近规划</h2>
+            </div>
+            <button class="ghost-button-cartoon" type="button" data-history-close>关闭</button>
+        </div>
+        
+        <div id="planner-history-list" class="planner-history-list-cartoon">
+            {% for item in recent_plans %}
+                <a href="{% url 'planner:route_plan_detail' item.id %}" class="planner-history-item-cartoon">
+                    <strong>{{ item.city }} · {{ item.travel_time }}</strong>
+                    <span>{{ item.created_at|date:'Y-m-d H:i' }} · {{ item.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <div class="empty-comment-cartoon">
+                    <strong>暂无规划记录</strong>
+                    <span>提交一次路线规划后会显示在这里。</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+    {{ map_stops|json_script:"route-stop-data" }}
+    {% with initial_final_plan=plan.final_plan|default:'' %}
+        {{ initial_final_plan|json_script:"initial-final-plan" }}
+    {% endwith %}
+    
+    <!-- 引入 Markdown 渲染和高德地图 -->
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key={{ gaode_map_ak }}"></script>
+    
+    <!-- 自定义业务 JS -->
+    <script src="{% static 'js/route_map.js' %}?v=20260707-stream"></script>
+    <script src="{% static 'js/planner_stream.js' %}?v=20260707-md"></script>
+{% endblock %}
