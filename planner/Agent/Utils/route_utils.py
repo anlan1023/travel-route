@@ -6,7 +6,8 @@ def parse_budget_amount(budget:str) -> Optional[float]:
     """
     功能说明：从预算文本中提取可以用于排序的数字金额
     """
-    match = re.match(r'\d+(?:\.\d+)?', budget)
+    # 使用 search 而非 match，兼容「人均2000元」这类带前缀的常见输入。
+    match = re.search(r'\d+(?:\.\d+)?', budget or '')
     if not match:
         return None
     return float(match.group())
