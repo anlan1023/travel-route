@@ -7,7 +7,7 @@ Pillow==13.0.0
 openai==1.109.1
 langchain-core==0.3.63
 langchain-openai==0.3.19
-langgraph==0.4.3
+langgraph==1.0.10rc1
 
 # 数据采集与处理脚本
 requests==2.34.2
