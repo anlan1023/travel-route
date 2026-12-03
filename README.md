@@ -81,7 +81,7 @@ travel_route/
 ### 环境要求
 
 - Python 3.12+
-- MySQL 8.0+
+- MySQL 8.4+（Django 6.1 的硬性要求，8.0 会直接报 NotSupportedError）
 - Windows 下安装 `mysqlclient` 可能需要先准备编译环境，若安装失败可改用预编译 wheel，或临时替换为 `pymysql`
 
 ### 1. 克隆并创建虚拟环境
