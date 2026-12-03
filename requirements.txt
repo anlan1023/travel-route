@@ -5,7 +5,7 @@ Pillow==13.0.0
 
 # AI 路线规划（LangGraph 编排 + DeepSeek 调用）
 openai==1.109.1
-langchain-core==0.3.63
+langchain-core==1.3.3
 langchain-openai==0.3.19
 langgraph==0.4.3
 
