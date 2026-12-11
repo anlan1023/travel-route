@@ -29,7 +29,6 @@
             viewMode: '2D'
         });
 
-        const markerList = [];
         const path = [];
 
         validStops.forEach((stop, index) => {
@@ -39,10 +38,8 @@
             const marker = new AMap.Marker({
                 position: position,
                 title: stop.name,
-                label: {
-                    direction: 'top',
-                    content: `<div class="map-marker-label-cartoon">${index + 1}</div>`
-                }
+                content: `<div class="map-marker-pin-cartoon">${index + 1}</div>`,
+                anchor: 'center'
             });
 
             const imageHtml = stop.image
@@ -58,13 +55,12 @@
             });
 
             marker.setMap(map);
-            markerList.push(marker);
         });
 
         if (path.length > 1) {
             const polyline = new AMap.Polyline({
                 path: path,
-                strokeColor: '#0f766e',
+                strokeColor: '#0e6b61',
                 strokeWeight: 6,
                 strokeOpacity: 0.9,
                 lineJoin: 'round'
@@ -72,7 +68,33 @@
             polyline.setMap(map);
         }
 
-        map.setFitView(markerList, false, [50, 50, 50, 50]);
+        const longitudes = validStops.map((stop) => Number(stop.longitude));
+        const latitudes = validStops.map((stop) => Number(stop.latitude));
+        const minLongitude = Math.min(...longitudes);
+        const maxLongitude = Math.max(...longitudes);
+        const minLatitude = Math.min(...latitudes);
+        const maxLatitude = Math.max(...latitudes);
+        const span = Math.max(maxLongitude - minLongitude, maxLatitude - minLatitude);
+        let zoom = 13;
+
+        if (span > 2) {
+            zoom = 7;
+        } else if (span > 1) {
+            zoom = 8;
+        } else if (span > 0.5) {
+            zoom = 9;
+        } else if (span > 0.25) {
+            zoom = 10;
+        } else if (span > 0.1) {
+            zoom = 11;
+        } else if (span > 0.04) {
+            zoom = 12;
+        }
+
+        map.setZoomAndCenter(zoom, [
+            (minLongitude + maxLongitude) / 2,
+            (minLatitude + maxLatitude) / 2
+        ]);
     }
 
     function renderInitialRouteMap() {

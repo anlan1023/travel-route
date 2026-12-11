@@ -8,22 +8,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20260820-fav-top-right">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261211-style-refresh">
 </head>
 <body>
-    <main class="app-shell">
-        <div class="auth-container">
-            <div class="panel-card">
-                <div class="brand-lockup">
-                    <span class="brand-mark">TR</span>
-                    <div>
-                        <strong>旅游规划平台</strong>
-                        <span>Travel Route</span>
-                    </div>
+    <main class="auth-page">
+        <section class="auth-visual">
+            <div class="auth-brand">
+                <span class="brand-mark-cartoon">TR</span>
+                <div>
+                    <strong>Travel Route</strong>
+                    <span>旅游规划平台</span>
                 </div>
+            </div>
+            <div class="auth-visual-copy">
+                <span>Build your travel workspace</span>
+                <h1>把看过的风景，<br>变成下一次出发。</h1>
+                <p>收藏想去的地方，记录走过的路线，也把一座城市的层次留给下一位旅行者。</p>
+            </div>
+            <div class="auth-visual-note">
+                <strong>你的旅行工作台</strong>
+                <span>景点收藏 · 攻略记录 · AI 行程</span>
+            </div>
+        </section>
+        <section class="auth-panel-wrap">
+            <div class="panel-card auth-panel">
                 <div class="panel-heading">
-                    <p>创建账号 · Get Started</p>
+                    <span>Get started</span>
                     <h1>用户注册</h1>
+                    <p>注册后即可收藏景点、发布攻略并保存路线。</p>
                 </div>
                 {% if errors %}
                     <div class="alert danger-list">
@@ -56,7 +68,7 @@
                 </form>
                 <p class="switch-link">已有账号？<a href="{% url 'accounts:login' %}">去登录</a></p>
             </div>
-        </div>
+        </section>
     </main>
 </body>
 </html>

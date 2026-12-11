@@ -9,9 +9,42 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20260820-fav-top-right">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261211-style-refresh">
 </head>
 <body>
+<svg class="ui-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V21h14V9.5"></path>
+        <path d="M9 21v-7h6v7"></path>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+        <circle cx="12" cy="10" r="2.5"></circle>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"></path>
+        <path d="M4 4.5v17"></path>
+        <path d="M8 6h8M8 10h7"></path>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5Z"></path>
+        <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7Z"></path>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 21a8 8 0 0 1 16 0"></path>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 17l5-5-5-5"></path>
+        <path d="M15 12H3"></path>
+        <path d="M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14"></path>
+        <path d="m13 6 6 6-6 6"></path>
+    </symbol>
+</svg>
 <main class="app-shell">
     <div class="dashboard-wrapper">
         {% block navbar %}
@@ -20,36 +53,51 @@
                 <div class="brand-lockup-cartoon">
                     <span class="brand-mark-cartoon">TR</span>
                     <div>
-                        <strong>旅游规划平台</strong>
-                        <span>Travel Route</span>
+                        <strong>Travel Route</strong>
+                        <span>旅游规划平台</span>
                     </div>
                 </div>
 
                 <ul class="nav-menu-cartoon">
                     <li>
                         <a href="{% url 'accounts:home' %}"
-                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'home' %} active{% endif %}">首页</a>
+                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'home' %} active{% endif %}">
+                            <svg class="ui-icon"><use href="#i-home"></use></svg>
+                            <span>首页</span>
+                        </a>
                     </li>
                     <li>
                         <a href="{% url 'travel:attraction_list' %}"
-                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'travel' %} active{% endif %}">旅游景点</a>
+                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'travel' %} active{% endif %}">
+                            <svg class="ui-icon"><use href="#i-pin"></use></svg>
+                            <span>旅游景点</span>
+                        </a>
                     </li>
                     <li>
                         <a href="{% url 'guides:guide_list' %}"
-                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'guides' %} active{% endif %}">旅游攻略</a>
+                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'guides' %} active{% endif %}">
+                            <svg class="ui-icon"><use href="#i-book"></use></svg>
+                            <span>旅游攻略</span>
+                        </a>
                     </li>
                     <li>
                         <a href="{% url 'planner:planner' %}"
-                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'planner' %} active{% endif %}">AI路线规划助手</a>
+                           class="menu-item-cartoon planner-menu-item{% if request.resolver_match.app_name == 'planner' %} active{% endif %}">
+                            <svg class="ui-icon"><use href="#i-spark"></use></svg>
+                            <span>AI路线规划</span>
+                        </a>
                     </li>
                     <li>
                         <a href="{% url 'accounts:profile' %}"
-                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'profile' %} active{% endif %}">个人中心</a>
+                           class="menu-item-cartoon{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name != 'home' %} active{% endif %}">
+                            <svg class="ui-icon"><use href="#i-user"></use></svg>
+                            <span>个人中心</span>
+                        </a>
                     </li>
                 </ul>
 
                 <div class="user-control-cartoon">
-                    <div class="user-badge-cartoon">
+                    <a class="user-badge-cartoon" href="{% url 'accounts:profile' %}">
                         <div class="avatar-mini-cartoon">
                             {% if user.avatar %}
                                 <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
@@ -58,10 +106,13 @@
                             {% endif %}
                         </div>
                         <span class="username-text-cartoon">{{ user.username }}</span>
-                    </div>
+                    </a>
                     <form method="post" action="{% url 'accounts:logout' %}" class="logout-form-cartoon">
                         {% csrf_token %}
-                        <button class="ghost-button-cartoon" type="submit">退出登录</button>
+                        <button class="ghost-button-cartoon" type="submit" aria-label="退出登录" title="退出登录">
+                            <span>退出</span>
+                            <svg class="ui-icon"><use href="#i-logout"></use></svg>
+                        </button>
                     </form>
                 </div>
             </nav>
@@ -70,6 +121,28 @@
         {% block content %}{% endblock %}
     </div>
 </main>
+<nav class="mobile-nav-app" aria-label="移动端主导航">
+    <a href="{% url 'accounts:home' %}" class="{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <svg class="ui-icon"><use href="#i-home"></use></svg>
+        <span>首页</span>
+    </a>
+    <a href="{% url 'travel:attraction_list' %}" class="{% if request.resolver_match.app_name == 'travel' %}active{% endif %}">
+        <svg class="ui-icon"><use href="#i-pin"></use></svg>
+        <span>景点</span>
+    </a>
+    <a href="{% url 'guides:guide_list' %}" class="{% if request.resolver_match.app_name == 'guides' %}active{% endif %}">
+        <svg class="ui-icon"><use href="#i-book"></use></svg>
+        <span>攻略</span>
+    </a>
+    <a href="{% url 'planner:planner' %}" class="{% if request.resolver_match.app_name == 'planner' %}active{% endif %}">
+        <svg class="ui-icon"><use href="#i-spark"></use></svg>
+        <span>规划</span>
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="{% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name != 'home' %}active{% endif %}">
+        <svg class="ui-icon"><use href="#i-user"></use></svg>
+        <span>我的</span>
+    </a>
+</nav>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

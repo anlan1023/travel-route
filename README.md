@@ -8,19 +8,19 @@
 
 **首页**：城市主题头图、猜你喜欢推荐位
 
-![首页](docs/screenshots/01-home.png)
+![首页](docs/screenshots/style-refresh/home-desktop.png)
 
 **旅游攻略社区**：支持关键词与城市组合筛选
 
-![旅游攻略社区](docs/screenshots/02-guides.png)
+![旅游攻略社区](docs/screenshots/style-refresh/guides-desktop.png)
 
 **AI 路线规划**：左侧填写条件，右侧实时展示 LangGraph 执行过程
 
-![AI 路线规划](docs/screenshots/03-planner.png)
+![AI 路线规划](docs/screenshots/style-refresh/planner-desktop.png)
 
 **规划结果**：分日路线表、高德地图连线与逐站景点卡片
 
-![规划结果](docs/screenshots/04-route-result.png)
+![规划结果](docs/screenshots/style-refresh/plan-success-results-desktop.png)
 
 ## 功能特性
 

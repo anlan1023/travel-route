@@ -15,10 +15,9 @@
         </form>
 
         <div class="detail-cover-cartoon">
+            <span>{{ attraction.name|first }}</span>
             {% if attraction.image %}
-                <img src="{{ attraction.image }}" alt="{{ attraction.name }}">
-            {% else %}
-                <span>{{ attraction.name|first }}</span>
+                <img src="{{ attraction.image }}" alt="{{ attraction.name }}" onerror="this.remove()">
             {% endif %}
         </div>
         <div class="detail-summary-cartoon">

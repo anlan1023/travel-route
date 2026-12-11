@@ -36,10 +36,9 @@
         {% for attraction in page_obj %}
             <article class="attraction-card-cartoon">
                 <a class="spot-cover-cartoon" href="{% url 'travel:attraction_detail' attraction.poi_id %}">
+                    <span>{{ attraction.name|slice:":1" }}</span>
                     {% if attraction.image %}
-                        <img src="{{ attraction.image }}" alt="{{ attraction.name }}">
-                    {% else %}
-                        <span>{{ attraction.name|slice:":1" }}</span>
+                        <img src="{{ attraction.image }}" alt="{{ attraction.name }}" loading="lazy" onerror="this.remove()">
                     {% endif %}
                 </a>
 

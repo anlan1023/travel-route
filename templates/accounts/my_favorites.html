@@ -26,10 +26,9 @@
         {% for favorite in page_obj %}
             <article class="attraction-card-cartoon">
                 <a class="spot-cover-cartoon" href="{% url 'travel:attraction_detail' favorite.attraction.poi_id %}">
+                    <span>{{ favorite.attraction.name|first }}</span>
                     {% if favorite.attraction.image %}
-                        <img src="{{ favorite.attraction.image }}" alt="{{ favorite.attraction.name }}">
-                    {% else %}
-                        <span>{{ favorite.attraction.name|first }}</span>
+                        <img src="{{ favorite.attraction.image }}" alt="{{ favorite.attraction.name }}" loading="lazy" onerror="this.remove()">
                     {% endif %}
                 </a>
                 <div class="spot-body-cartoon">

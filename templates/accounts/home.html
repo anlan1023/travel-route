@@ -4,65 +4,98 @@
 
 {% block content %}
 
-<main class="dashboard-main-cartoon">
-    <section class="home-carousel-cartoon">
-        <div class="carousel-track-cartoon">
-            {% for attraction in carousel_attractions %}
-                <a class="carousel-slide-cartoon" href="{% url 'travel:attraction_detail' attraction.poi_id %}">
-                    {% if attraction.image %}
-                        <img src="{{ attraction.image }}" alt="{{ attraction.name }}">
-                    {% endif %}
-                    <div class="carousel-copy-cartoon">
-                        <p>{{ attraction.city_name }}{% if attraction.area %} · {{ attraction.area }}{% endif %}</p>
-                        <h1>{{ attraction.name }}</h1>
-                        <span>评分 {{ attraction.score|floatformat:1 }} · 热度 {{ attraction.heat_score|default:'暂无' }}</span>
+<main class="dashboard-main-cartoon home-page">
+    {% with featured=carousel_attractions.0 %}
+        <section class="home-hero-grid">
+            <article class="home-feature{% if not featured %} is-empty{% endif %}">
+                {% if featured %}
+                    <a class="home-feature-link" href="{% url 'travel:attraction_detail' featured.poi_id %}">
+                        {% if featured.image %}
+                            <img src="{{ featured.image }}" alt="{{ featured.name }}" onerror="this.remove()">
+                        {% endif %}
+                        <span class="home-feature-shade"></span>
+                        <div class="home-feature-copy">
+                            <span class="eyebrow light">本周精选 · {{ featured.city_name }}</span>
+                            <h1>把目的地，变成一条走得通的路线。</h1>
+                            <p>从景点、攻略到逐日安排，让一次旅行从想法直接落到可执行的行程。</p>
+                            <span class="home-feature-action">
+                                查看 {{ featured.name }}
+                                <svg class="ui-icon"><use href="#i-arrow"></use></svg>
+                            </span>
+                        </div>
+                        <span class="home-feature-caption">
+                            <strong>{{ featured.name }}</strong>
+                            <small>{{ featured.city_name }}{% if featured.area %} · {{ featured.area }}{% endif %}</small>
+                        </span>
+                    </a>
+                {% else %}
+                    <div class="home-feature-copy">
+                        <span class="eyebrow light">Travel Route</span>
+                        <h1>把目的地，变成一条走得通的路线。</h1>
+                        <p>导入景点后，这里会展示最值得出发的目的地。</p>
+                        <a class="button button-accent" href="{% url 'travel:attraction_list' %}">浏览景点库</a>
                     </div>
-                </a>
-            {% empty %}
-                <a class="carousel-slide-cartoon empty-carousel-cartoon" href="{% url 'travel:attraction_list' %}">
-                    <div class="carousel-copy-cartoon">
-                        <p>Travel Route</p>
-                        <h1>旅游景点库</h1>
-                        <span>导入景点数据后，这里会展示热门目的地。</span>
-                    </div>
-                </a>
-            {% endfor %}
-        </div>
-        <div class="carousel-dots-cartoon">
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </section>
+                {% endif %}
+            </article>
 
-    <section class="guess-section-cartoon">
-        <div class="section-heading-cartoon">
+            <aside class="home-plan-card">
+                <div class="section-kicker">
+                    <span></span>
+                    快速规划
+                </div>
+                <h2>先告诉我，你想怎么走。</h2>
+                <div class="home-plan-steps">
+                    <div>
+                        <span>01</span>
+                        <p><strong>说出目的地</strong><small>城市、天数与预算</small></p>
+                    </div>
+                    <div>
+                        <span>02</span>
+                        <p><strong>补充旅行偏好</strong><small>历史、自然、摄影或美食</small></p>
+                    </div>
+                    <div>
+                        <span>03</span>
+                        <p><strong>获得可执行路线</strong><small>逐日安排、地图与站点说明</small></p>
+                    </div>
+                </div>
+                <a class="button button-primary button-block" href="{% url 'planner:planner' %}">
+                    开始规划路线
+                    <svg class="ui-icon"><use href="#i-arrow"></use></svg>
+                </a>
+                <p class="home-plan-note">也可以先浏览景点和攻略，再带着灵感去规划。</p>
+            </aside>
+        </section>
+    {% endwith %}
+
+    <section class="home-recommend-section">
+        <div class="section-heading-app">
             <div>
-                <p>Recommended</p>
+                <span class="eyebrow">Recommended for you</span>
                 <h2>猜你喜欢</h2>
             </div>
-            <a href="{% url 'travel:attraction_list' %}">查看全部景点</a>
+            <a class="text-link-app" href="{% url 'travel:attraction_list' %}">
+                查看全部景点
+                <svg class="ui-icon"><use href="#i-arrow"></use></svg>
+            </a>
         </div>
 
-        <div class="guess-grid-cartoon">
+        <div class="home-place-grid">
             {% for attraction in recommend_attractions %}
-                <a class="guess-card-cartoon" href="{% url 'travel:attraction_detail' attraction.poi_id %}">
-                    <div class="guess-cover-cartoon">
+                <a class="home-place-card" href="{% url 'travel:attraction_detail' attraction.poi_id %}">
+                    <div class="home-place-cover">
+                        <span>{{ attraction.name|first }}</span>
                         {% if attraction.image %}
-                            <img src="{{ attraction.image }}" alt="{{ attraction.name }}">
-                        {% else %}
-                            <span>{{ attraction.name|first }}</span>
+                            <img src="{{ attraction.image }}" alt="{{ attraction.name }}" loading="lazy" onerror="this.remove()">
                         {% endif %}
                     </div>
-                    <div class="guess-body-cartoon">
-                        <div class="guess-title-row-cartoon">
+                    <div class="home-place-body">
+                        <div class="home-place-title">
                             <h3>{{ attraction.name }}</h3>
-                            <span>{{ attraction.score|floatformat:1 }}</span>
+                            <span class="score-pill-cartoon">{{ attraction.score|floatformat:1 }}</span>
                         </div>
                         <p>{{ attraction.city_name }}{% if attraction.area %} · {{ attraction.area }}{% endif %}</p>
                         {% if attraction.tags %}
-                            <strong>{{ attraction.tags }}</strong>
+                            <span class="home-place-tag">{{ attraction.tags }}</span>
                         {% endif %}
                     </div>
                 </a>
